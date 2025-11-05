@@ -6,9 +6,9 @@ namespace Cereal_Api.Helpers
 {
     public static class ProductHelper
     {
-        public static IQueryable<ProductDTO> ApplyFilter(IQueryable<ProductDTO> query, Filter filter)
+        public static IQueryable<Product> ApplyFilter(IQueryable<Product> query, Filter filter)
         {
-            var parameter = Expression.Parameter(typeof(ProductDTO), "x");
+            var parameter = Expression.Parameter(typeof(Product), "x");
             var property = Expression.PropertyOrField(parameter, filter.Field);
 
             // Convert value to property type
@@ -48,15 +48,15 @@ namespace Cereal_Api.Helpers
                     throw new NotSupportedException($"Operator {filter.Operator} not supported");
             }
 
-            var lambda = Expression.Lambda<Func<ProductDTO, bool>>(comparison, parameter);
+            var lambda = Expression.Lambda<Func<Product, bool>>(comparison, parameter);
             return query.Where(lambda);
         }
 
-        public static Product? MapProductFromDTO(this ProductDTO dto)
+        public static ProductDTO? MapProduct(this Product dto)
         {
             if (dto == null) return null;
 
-            return new Product
+            return new ProductDTO
             {
                 Id = dto.Id.GetValueOrDefault(),
                 Name = dto.Name ?? "",
@@ -78,53 +78,53 @@ namespace Cereal_Api.Helpers
             };
         }
 
-        public static IEnumerable<Product> MapProductsFromDTOList(IEnumerable<ProductDTO> dtoList)
+        public static IEnumerable<ProductDTO> MapProductsFromList(IEnumerable<Product> data)
         {
-            List<Product> result = new List<Product>();
+            List<ProductDTO> result = new List<ProductDTO>();
 
-            foreach (ProductDTO item in dtoList)
+            foreach (Product item in data)
             {
-                var resultItem = MapProductFromDTO(item);
+                var resultItem = MapProduct(item);
                 if (resultItem != null) result.Add(resultItem);
             }
 
             return result;
         }
 
-        public static ProductDTO? MapDTOForCRUD(this ProductUpdateDTO dto)
+        public static Product? MapForCRUD(this ProductUpdate data)
         {
-            if (dto == null) return null;
+            if (data == null) return null;
 
-            return new ProductDTO
+            return new Product
             {
-                Id = dto.Id,
-                Name = dto.Name,
-                MFR = dto.MFR,
-                Type = dto.Type,
-                Calories = dto.Calories,
-                Protein = dto.Protein,
-                Fat = dto.Fat,
-                Sodium = dto.Sodium,
-                Fiber = dto.Fiber,
-                Carbo = dto.Carbo,
-                Sugars = dto.Sugars,
-                Potass = dto.Potass,
-                Vitamins = dto.Vitamins,
-                Shelf = dto.Shelf,
-                Weight = dto.Weight,
-                Cups = dto.Cups,
-                Rating = dto.Rating,
+                Id = data.Id,
+                Name = data.Name,
+                MFR = data.MFR,
+                Type = data.Type,
+                Calories = data.Calories,
+                Protein = data.Protein,
+                Fat = data.Fat,
+                Sodium = data.Sodium,
+                Fiber = data.Fiber,
+                Carbo = data.Carbo,
+                Sugars = data.Sugars,
+                Potass = data.Potass,
+                Vitamins = data.Vitamins,
+                Shelf = data.Shelf,
+                Weight = data.Weight,
+                Cups = data.Cups,
+                Rating = data.Rating,
             };
         }
 
-        // Maps a list of ProductDTO model from a list of ProductUpdateDTO
-        public static IEnumerable<ProductDTO?> MapDTOForCRUDList(this IEnumerable<ProductUpdateDTO> dtoList)
+        // Maps a list of Product model from a list of ProductUpdate
+        public static IEnumerable<Product?> MapForCRUDList(this IEnumerable<ProductUpdate> dtoList)
         {
-            List<ProductDTO> result = new List<ProductDTO>();
+            List<Product> result = new List<Product>();
 
-            foreach (ProductUpdateDTO item in dtoList)
+            foreach (ProductUpdate item in dtoList)
             {
-                var resultItem = MapDTOForCRUD(item);
+                var resultItem = MapForCRUD(item);
                 if (resultItem != null) result.Add(resultItem);
             }
 

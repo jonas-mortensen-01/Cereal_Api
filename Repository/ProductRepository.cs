@@ -24,7 +24,7 @@ namespace Cereal_Api.Repositories
         // Gets a product by id if no id is passed it gets all products
         // Request is filters wrapped for easier understanding when creating the json to pass in the request
         // Filters work dynamically meaning they are defined by the database and what fields are available not the code
-        public async Task<IEnumerable<ProductDTO>> GetAsync(RequestContext? request, Guid? id = null)
+        public async Task<IEnumerable<Product>> GetAsync(RequestContext? request, Guid? id = null)
         {
             if (id != null)
             {
@@ -57,19 +57,19 @@ namespace Cereal_Api.Repositories
         }
 
         // Fetches an product image by id returns and empty object upon no image found
-        public ProductImageDTO GetProductImageAsync(Guid id)
+        public ProductImage GetProductImageAsync(Guid id)
         {
             var result = _context.ProductImageTable.Where(c => c.ProductReference == id).FirstOrDefault();
-            return result ?? new ProductImageDTO();
+            return result ?? new ProductImage();
         }
 
 
-        // Creates new row based of a ProductDTO instance
-        public async Task<OperationResult> CreateAsync(IEnumerable<ProductUpdateDTO> toCreate)
+        // Creates new row based of a Product instance
+        public async Task<OperationResult> CreateAsync(IEnumerable<ProductUpdate> toCreate)
         {
-            // Maps updateDTO model to productDTO
+            // Maps update model to product
             // This is required to remove fields related to creation of new products
-            var mappedEntities = ProductHelper.MapDTOForCRUDList(toCreate).ToList();
+            var mappedEntities = ProductHelper.MapForCRUDList(toCreate).ToList();
 
             // Filters the mapped entities to only add populated objects to the database
             _context.ProductTable.AddRange(mappedEntities.Where(x => x != null)!);
@@ -86,7 +86,7 @@ namespace Cereal_Api.Repositories
         }
 
         // Updates multiple rows based on id's
-        public async Task<OperationResult> UpdateAsync(IEnumerable<ProductUpdateDTO> toUpdate)
+        public async Task<OperationResult> UpdateAsync(IEnumerable<ProductUpdate> toUpdate)
         {
             foreach (var dto in toUpdate)
             {

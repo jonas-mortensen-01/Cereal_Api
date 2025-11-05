@@ -12,7 +12,7 @@ namespace Cereal_Api.Data
         {
         }
 
-        public DbSet<ProductDTO> ProductTable { get; set; }
-        public DbSet<ProductImageDTO> ProductImageTable { get; set; }
+        public DbSet<Product> ProductTable { get; set; }
+        public DbSet<ProductImage> ProductImageTable { get; set; }
     }
 }

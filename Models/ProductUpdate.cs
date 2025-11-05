@@ -6,7 +6,7 @@ using System.Web;
 namespace Cereal_Api.Models.DTO {
     // Seperate model used for updating rows in dataset
     // Needed if the updates should contain less or more fields based on the requirements for the creation or update of the row    
-    public class ProductUpdateDTO
+    public class ProductUpdate
     {
         public Guid? Id { get; set; }
         public string? Name { get; set; }

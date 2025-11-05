@@ -6,15 +6,15 @@ namespace Cereal_Api.Helpers
 {
     public static class ImageHelper
     {
-        public static ProductImage? MapImageFromDTO(this ProductImageDTO dto)
+        public static ProductImageDTO? MapImage(this ProductImage data)
         {
-            if (dto == null) return null;
+            if (data == null) return null;
 
-            return new ProductImage
+            return new ProductImageDTO
             {
-                Id = dto.Id.GetValueOrDefault(),
-                ProductReference = dto.ProductReference.GetValueOrDefault(),
-                ImagePath = dto.ImagePath ?? ""
+                Id = data.Id.GetValueOrDefault(),
+                ProductReference = data.ProductReference.GetValueOrDefault(),
+                ImagePath = data.ImagePath ?? ""
             };
         }
     }

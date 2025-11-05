@@ -21,7 +21,7 @@ namespace MyApi.Controllers
         private readonly IProductRepository _repository;
 
         // Basic api controller
-        // These fetch their relevant data in the form of ProductDTO and ProductImageDTO models
+        // These fetch their relevant data in the form of Product and ProductImage models
         // then maps them to models like Product or ProductImage
         // This is done to seperate the data needed for serving to a frontend application
         // from the data needed to communicate with a database.
@@ -29,7 +29,7 @@ namespace MyApi.Controllers
         // Ex a lightweight model or a Product that does not initially contain an image but an image reference
         // where we then map that image to a Product
 
-        // Additionally we use a seperate ProductUpdateDTO to further seperate models
+        // Additionally we use a seperate ProductUpdate to further seperate models
         // this is to allow some later mapping of the products to add additional data 
         // not otherwise needed initially for the frontend
         public ProductApiController(IProductRepository repository)
@@ -59,10 +59,10 @@ namespace MyApi.Controllers
                 ]<br>
             }
             ")]
-        [ProducesResponseType<IEnumerable<Product>>(StatusCodes.Status200OK)]
+        [ProducesResponseType<IEnumerable<ProductDTO>>(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [HttpGet("get")]
-        public async Task<ActionResult<IEnumerable<Product>>> GetProducts([FromQuery] string? request, Guid? id = null)
+        public async Task<ActionResult<IEnumerable<ProductDTO>>> GetProducts([FromQuery] string? request, Guid? id = null)
         {
             try
             {
@@ -77,7 +77,7 @@ namespace MyApi.Controllers
                                          ?? new RequestContext();
 
                 var products = await _repository.GetAsync(deserializedRequest, id);
-                var mappedProducts = ProductHelper.MapProductsFromDTOList(products);
+                var mappedProducts = ProductHelper.MapProductsFromList(products);
 
                 return Ok(mappedProducts);
             }
@@ -88,16 +88,16 @@ namespace MyApi.Controllers
         }
 
         // Gets an product image by product id
-        // Gets an ProductImageDTO to map to a ProductImage to return
+        // Gets an ProductImage to map to a ProductImageDTO to return
         [EndpointSummary("Get Product Image")]
         [EndpointDescription(@"Retrieves the image for a product<br><br>
             Parameters:<br><br>
             - id: The id of the product that the image is attached to
             ")]
-        [ProducesResponseType<ProductImage>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ProductImageDTO>(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [HttpGet("get/image")]
-        public ActionResult<ProductImage> GetProductImageAsync(Guid id)
+        public ActionResult<ProductImageDTO> GetProductImageAsync(Guid id)
         {
             try
             {
@@ -105,7 +105,7 @@ namespace MyApi.Controllers
                 var image = _repository.GetProductImageAsync(id);
 
                 // Maps the retrieved image to a full model to serve for the frontend
-                var mappedImage = ImageHelper.MapImageFromDTO(image);
+                var mappedImage = ImageHelper.MapImage(image);
 
                 return Ok(mappedImage);
             }
@@ -129,10 +129,10 @@ namespace MyApi.Controllers
             this will be the product it pushes the update to
             this is added in the body of the request
             ")]
-        [ProducesResponseType<IEnumerable<Product>>(StatusCodes.Status200OK)]
+        [ProducesResponseType<IEnumerable<ProductDTO>>(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [HttpPost("update")]
-        public async Task<ActionResult> UpdateRows([FromBody] IEnumerable<ProductUpdateDTO> items)
+        public async Task<ActionResult> UpdateRows([FromBody] IEnumerable<ProductUpdate> items)
         {
             try
             {
@@ -146,7 +146,7 @@ namespace MyApi.Controllers
             }
         }
 
-        // Creates one or more products from a list of ProductUpdateDTO objects
+        // Creates one or more products from a list of ProductUpdate objects
         [EndpointSummary("Create Product")]
         [EndpointDescription(@"Creates one or more products<br><br>
             Parameters:<br><br>
@@ -154,10 +154,10 @@ namespace MyApi.Controllers
             Is used to enter new products into the database
             this is added in the body of the request
             ")]
-        [ProducesResponseType<IEnumerable<Product>>(StatusCodes.Status200OK)]
+        [ProducesResponseType<IEnumerable<ProductDTO>>(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [HttpPost("create")]
-        public async Task<ActionResult> CreateRows([FromBody] IEnumerable<ProductUpdateDTO> items)
+        public async Task<ActionResult> CreateRows([FromBody] IEnumerable<ProductUpdate> items)
         {
             try
             {
@@ -178,7 +178,7 @@ namespace MyApi.Controllers
             - ids: A list of ids<br><br>
             Is used to delete one or more products
             ")]
-        [ProducesResponseType<IEnumerable<Product>>(StatusCodes.Status200OK)]
+        [ProducesResponseType<IEnumerable<ProductDTO>>(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         [HttpDelete("delete")]
         public async Task<ActionResult> DeleteRows([FromBody] IEnumerable<Guid> ids)
